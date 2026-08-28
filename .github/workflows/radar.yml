@@ -1,0 +1,73 @@
+name: Radar 057
+
+on:
+  schedule:
+    # Cada 12 horas: 11:00 y 23:00 UTC = 06:00 y 18:00 hora Colombia
+    # (Colombia es UTC-5 todo el año, no hay horario de verano)
+    - cron: "0 11,23 * * *"
+  workflow_dispatch:        # botón para correrlo a mano cuando quieras
+
+# Permisos necesarios para publicar en GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Si una corrida se solapa con otra, deja terminar la que va
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Bajar el repo
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Correr los tests
+        # Si la lógica está rota, mejor enterarse acá y no publicar basura
+        run: |
+          python test_social.py
+          python test_url_cluster.py
+          python test_bordes.py
+
+      - name: Generar el reporte
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}   # opcional
+        run: |
+          mkdir -p public
+          python radar057.py --horas 12 --top 25 --salida public/index.html
+        # Si falla una fuente el script no revienta, pero si revienta
+        # por otra cosa, que el workflow falle y avise
+        continue-on-error: false
+
+      - name: Verificar que se generó algo
+        run: |
+          if [ ! -s public/index.html ]; then
+            echo "El reporte salió vacío"
+            exit 1
+          fi
+          echo "Reporte generado: $(wc -c < public/index.html) bytes"
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir el reporte
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

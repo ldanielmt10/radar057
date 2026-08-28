@@ -1,0 +1,30 @@
+RADAR 057
+=========
+
+1. Descomprimí esta carpeta en Documents (o donde quieras).
+
+2. Abrí una terminal en la carpeta y probá que funciona:
+
+       pip install -r requirements.txt
+       python radar057.py --horas 24
+
+   Si salió el reporte, todo bien.
+
+3. Antes de subirlo a GitHub, BORRÁ UNO de estos dos archivos
+   que están en .github/workflows/ :
+
+       radar.yml           -> dejalo si el repo va a ser PÚBLICO
+       radar-privado.yml   -> dejalo si el repo va a ser PRIVADO
+
+   (dejá solo uno, borrá el otro)
+
+4. El paso a paso completo está en DESPLIEGUE.md
+
+5. Cómo funciona el bot y cómo ajustarlo: README.md
+
+
+NOTA SOBRE LA CARPETA .github
+------------------------------
+Empieza con punto, así que Windows puede ocultarla.
+Si no la ves: pestaña Vista -> marcá "Elementos ocultos".
+NO la borres, es la que hace que el bot corra solo.
