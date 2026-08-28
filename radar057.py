@@ -179,6 +179,22 @@ DOMINIOS_SOCIALES = {
     "kick.com": ("Kick", 10.0),
 }
 
+# Cuántas historias del MISMO tema pueden entrar al reporte. El agrupador
+# junta las notas que hablan del mismo hecho, pero no las que hablan del
+# mismo asunto con otro ángulo: un terremoto en Nepal puede generar 5
+# historias distintas (el sismo, los elefantes, los turistas, el rescate)
+# y llenar medio reporte. Con 2, se ven las dos mejores y se corta.
+MAX_POR_TEMA = 2
+
+# Palabras demasiado comunes para definir un tema: casi todo el reporte
+# habla de Medellín, así que compartir "medellín" no significa nada.
+TEMAS_GENERICOS = {
+    "medellin", "colombia", "antioquia", "colombiano", "colombiana",
+    "video", "videos", "viral", "redes", "sociales", "hombre", "mujer",
+    "joven", "personas", "gente", "anos", "nuevo", "nueva", "tras",
+    "pais", "ciudad", "sobre", "contra", "porque", "mientras",
+}
+
 # Umbral mínimo de señal social para que una historia entre al reporte.
 # Subilo para ser más estricto, bajalo para ver más volumen.
 UMBRAL_SOCIAL = 6.0
@@ -980,6 +996,52 @@ def puntuar_grupo(g: dict) -> dict:
     }
 
 
+def limitar_por_tema(ranking: list, maximo: int = None) -> list:
+    """
+    Corta la repetición de un mismo asunto en el reporte.
+
+    Dos historias son "del mismo tema" si comparten alguna palabra
+    distintiva: una que aparezca en pocas historias del reporte. Así
+    "Nepal" agrupa las cinco notas del terremoto, pero "Medellín" no
+    agrupa nada porque está en todas.
+    """
+    maximo = MAX_POR_TEMA if maximo is None else maximo
+    if maximo <= 0 or len(ranking) <= maximo:
+        return ranking
+
+    # Frecuencia de cada palabra en el reporte
+    palabras_por_historia = [tokens(h["titulo"]) for h in ranking]
+    frecuencia = defaultdict(int)
+    for p in palabras_por_historia:
+        for t in p:
+            frecuencia[t] += 1
+
+    # Distintiva = aparece en pocas historias y no es genérica
+    techo = max(2, int(len(ranking) * 0.15))
+
+    def distintivas(idx):
+        return {
+            t for t in palabras_por_historia[idx]
+            if frecuencia[t] <= techo and t not in TEMAS_GENERICOS
+        }
+
+    aceptadas, marcas, descartadas = [], [], 0
+    for idx, historia in enumerate(ranking):
+        mias = distintivas(idx)
+        if mias:
+            repetidas = sum(1 for previas in marcas if mias & previas)
+            if repetidas >= maximo:
+                descartadas += 1
+                continue
+        aceptadas.append(historia)
+        marcas.append(mias)
+
+    if descartadas:
+        print(f"  · {descartadas} historia(s) recortadas por repetir tema",
+              file=sys.stderr)
+    return aceptadas
+
+
 def analizar(items: list, umbral_social: float = None, solo_video: bool = False) -> list:
     """
     Agrupa, puntúa y filtra.
@@ -996,7 +1058,8 @@ def analizar(items: list, umbral_social: float = None, solo_video: bool = False)
     if solo_video:
         puntuados = [p for p in puntuados if p["tiene_video"]]
 
-    return sorted(puntuados, key=lambda x: x["total"], reverse=True)
+    ordenados = sorted(puntuados, key=lambda x: x["total"], reverse=True)
+    return limitar_por_tema(ordenados)
 
 
 # ==========================================================
