@@ -41,13 +41,16 @@ jobs:
           python test_social.py
           python test_url_cluster.py
           python test_bordes.py
+          python test_logica.py
+          python test_x.py
+          python test_revelacion.py
 
       - name: Generar el reporte
         env:
           YT_API_KEY: ${{ secrets.YT_API_KEY }}   # opcional
         run: |
           mkdir -p public
-          python radar057.py --horas 12 --top 25 --salida public/index.html
+          python radar057.py --horas 36 --top 25 --salida public/index.html
         # Si falla una fuente el script no revienta, pero si revienta
         # por otra cosa, que el workflow falle y avise
         continue-on-error: false

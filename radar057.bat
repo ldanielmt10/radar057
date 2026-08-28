@@ -11,7 +11,7 @@ REM y pega la clave. Alternativa mas segura: dejarla como
 REM variable de entorno de usuario con el nombre YT_API_KEY.
 REM set YT_API_KEY=TU_KEY_AQUI
 
-python radar057.py --horas 12 --solo-video
+python radar057.py --horas 36 --solo-video
 if errorlevel 1 (
     echo.
     echo El radar termino con error. Revisa el mensaje de arriba.

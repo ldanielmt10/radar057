@@ -138,30 +138,87 @@ CUENTAS_X = [
 
 # Frases que usan los medios colombianos cuando la historia viene de redes.
 # Peso alto = evidencia más fuerte de que hay un video/post circulando.
-MARCADORES_SOCIALES = {
-    # evidencia directa de video
-    "video viral": 10.0, "el video": 6.0, "video que": 6.0,
-    "quedó grabado": 8.0, "quedo grabado": 8.0, "captado en video": 9.0,
-    "grabó el momento": 8.0, "las imágenes": 5.0, "en video": 5.0,
-    "clip": 5.0, "grabación": 5.0,
+# ¿Por qué existe esta nota? Estos marcadores dicen que la nota existe
+# PORQUE alguien grabó algo: el video no ilustra la historia, la destapó.
+# Es el eje del radar. "Quedó grabado el momento en que...", "cámaras de
+# seguridad captaron...", "el video que desató la denuncia".
+MARCADORES_REVELACION = {
+    # el registro ES la noticia
+    "quedó grabado": 14.0, "quedo grabado": 14.0,
+    "quedó registrado": 13.0, "quedo registrado": 13.0,
+    "captado en video": 15.0, "captado por": 10.0,
+    "grabó el momento": 14.0, "grabo el momento": 14.0,
+    "quedó en video": 13.0, "quedo en video": 13.0,
+    "registrado en video": 13.0, "captaron el momento": 14.0,
+    "cámaras de seguridad": 15.0, "camaras de seguridad": 15.0,
+    "cámara de seguridad": 15.0, "video de seguridad": 14.0,
+    "circuito cerrado": 12.0,
 
-    # explosión en redes
-    "se hizo viral": 10.0, "se volvió viral": 10.0, "es viral": 8.0,
-    "viral en redes": 10.0, "circula en redes": 9.0, "ronda en redes": 8.0,
-    "revuelo en redes": 8.0, "furor en redes": 7.0,
-    "no para de circular": 8.0,
+    # el video como prueba o denuncia
+    "video revela": 14.0, "video muestra": 12.0, "muestra el momento": 12.0,
+    "las imágenes muestran": 12.0, "imágenes muestran": 12.0,
+    "video de la agresión": 15.0, "video del momento": 12.0,
+    "denuncia en video": 14.0, "denunció en video": 14.0,
+    "grabó la agresión": 15.0, "video que desató": 14.0,
+    "se conoció el video": 14.0, "se conocio el video": 14.0,
+    "difundió un video": 13.0, "publicó un video": 11.0,
+    "video difundido": 12.0, "video compartido": 10.0,
+
+    # el video circulando como origen del hecho noticioso
+    "circula un video": 13.0, "circula el video": 13.0,
+    "video que circula": 13.0, "no para de circular": 11.0,
+    "video viral": 11.0, "video en el que": 12.0,
+    # "el video de X" es demasiado genérico para probar revelación por sí
+    # solo: lo dice igual una denuncia grabada que un video de mascotas.
+    # Suma poco y necesita compañía para pasar el umbral.
+    "el video de": 5.0,
+
+    # Formas que usan los medios colombianos a diario. Sin estas, el
+    # filtro deja pasar 5 historias de 130 titulares: el registro existe
+    # pero se cuenta con otras palabras.
+    "video capta": 13.0, "captó el momento": 14.0, "capto el momento": 14.0,
+    "video que muestra": 12.0, "video en el que se ve": 14.0,
+    "video en el que se observa": 14.0, "se observa el momento": 13.0,
+    "se ve el momento": 13.0, "en el video se ve": 14.0,
+    "video del hecho": 13.0, "video de la pelea": 14.0,
+    "video de la riña": 15.0, "video de la rina": 15.0,
+    "video del accidente": 13.0, "video del robo": 14.0,
+    "video de la captura": 13.0, "video del atraco": 14.0,
+    "grabó a": 9.0, "grabaron a": 11.0, "grabaron el momento": 14.0,
+    "quedó en evidencia": 10.0, "quedo en evidencia": 10.0,
+    "se viralizó un video": 13.0, "se viralizo un video": 13.0,
+    "video que se hizo viral": 13.0, "un video que circula": 13.0,
+    "video en redes": 10.0, "compartió el video": 11.0,
+    "publicó el video": 11.0, "subió el video": 11.0,
+    "denunció con un video": 15.0, "mostró en video": 12.0,
+    "imágenes de seguridad": 14.0, "video de vigilancia": 14.0,
+    "así quedó registrado": 14.0, "asi quedo registrado": 14.0,
+    "todo quedó grabado": 15.0, "todo quedo grabado": 15.0,
+}
+
+# Estos NO alcanzan solos. Dicen que algo está pegando, no que un video
+# lo haya destapado. Sirven para desempatar, no para entrar al reporte.
+MARCADORES_SOCIALES = {
+    # explosión en redes (popularidad, no revelación)
+    "se hizo viral": 4.0, "se volvió viral": 4.0, "es viral": 3.0,
+    "viral en redes": 4.0, "circula en redes": 5.0, "ronda en redes": 4.0,
+    "revuelo en redes": 4.0, "furor en redes": 3.0,
+
+    # menciones sueltas de video
+    "el video": 3.0, "video que": 3.0, "en video": 3.0,
+    "las imágenes": 2.5, "clip": 2.5, "grabación": 3.0,
 
     # plataformas nombradas en el texto
-    "en tiktok": 8.0, "en instagram": 7.0, "en twitter": 6.0,
-    "en x": 4.0, "en youtube": 6.0, "en facebook": 5.0,
-    "redes sociales": 5.0, "usuarios de": 4.0,
+    "en tiktok": 5.0, "en instagram": 4.0, "en twitter": 3.0,
+    "en x": 2.0, "en youtube": 3.0, "en facebook": 3.0,
+    "redes sociales": 2.5, "usuarios de": 2.0,
 
     # reacción de la audiencia
-    "desató críticas": 6.0, "generó reacciones": 6.0,
-    "usuarios reaccionaron": 7.0, "lluvia de comentarios": 7.0,
-    "internautas": 6.0, "cibernautas": 6.0,
-    "millones de reproducciones": 10.0, "miles de reproducciones": 8.0,
-    "millones de vistas": 10.0, "no dejan de comentar": 7.0,
+    "desató críticas": 4.0, "generó reacciones": 3.5,
+    "usuarios reaccionaron": 4.0, "lluvia de comentarios": 4.0,
+    "internautas": 3.5, "cibernautas": 3.5,
+    "millones de reproducciones": 3.0, "miles de reproducciones": 2.5,
+    "millones de vistas": 3.0, "no dejan de comentar": 4.0,
 }
 
 # Dominios de plataformas sociales. Si el artículo INCRUSTA un link a uno
@@ -198,6 +255,11 @@ TEMAS_GENERICOS = {
 # Umbral mínimo de señal social para que una historia entre al reporte.
 # Subilo para ser más estricto, bajalo para ver más volumen.
 UMBRAL_SOCIAL = 6.0
+
+# Evidencia mínima de REVELACIÓN para entrar al reporte. Es el filtro que
+# separa "noticia que salió a la luz por un video" de "noticia popular".
+# Con --todo se ignora y entra cualquier historia con señal social.
+UMBRAL_REVELACION = 9.0
 
 
 # --- Señales de "esto da para episodio" ---
@@ -413,10 +475,20 @@ def analizar_origen_social(titulo: str, contenido: str) -> dict:
     busqueda = normalizar(f"{titulo} {texto_plano}")
 
     puntaje = 0.0
+    revelacion = 0.0
     marcadores = []
+    marcas_revelacion = []
     plataformas = set()
 
-    # 1. Frases que delatan origen social
+    # 1a. ¿El video destapó la historia? Este es el eje.
+    for frase, peso in MARCADORES_REVELACION.items():
+        if normalizar(frase) in busqueda:
+            revelacion += peso
+            puntaje += peso
+            marcadores.append(frase)
+            marcas_revelacion.append(frase)
+
+    # 1b. Señales de popularidad: suman, pero no alcanzan solas.
     for frase, peso in MARCADORES_SOCIALES.items():
         if normalizar(frase) in busqueda:
             puntaje += peso
@@ -429,6 +501,10 @@ def analizar_origen_social(titulo: str, contenido: str) -> dict:
     for dominio, (nombre, peso) in DOMINIOS_SOCIALES.items():
         if dominio in crudo:
             puntaje += peso
+            # Un video incrustado es prueba de que hay registro, no solo
+            # de que el tema es popular: cuenta como revelación.
+            if nombre in ("TikTok", "Instagram", "YouTube", "Twitch", "Kick"):
+                revelacion += peso * 0.8
             plataformas.add(nombre)
             # Se guarda la URL concreta: si dos notas incrustan el MISMO
             # video, hablan del mismo hecho aunque los titulares no se
@@ -442,11 +518,9 @@ def analizar_origen_social(titulo: str, contenido: str) -> dict:
 
     # 3. ¿Hay video confirmado? Es lo que más les sirve para el podcast:
     #    una historia con video se puede reaccionar en cámara.
-    marcas_video = {
-        "video viral", "el video", "video que", "captado en video",
-        "quedó grabado", "quedo grabado", "en video", "grabación",
-        "millones de reproducciones", "miles de reproducciones",
-        "millones de vistas", "grabó el momento",
+    marcas_video = set(MARCADORES_REVELACION) | {
+        "el video", "video que", "en video", "grabación",
+        "millones de reproducciones", "millones de vistas",
     }
     tiene_video = bool(marcas_video & set(marcadores))
     # Un embed de TikTok/YouTube/Instagram implica video casi siempre
@@ -455,10 +529,12 @@ def analizar_origen_social(titulo: str, contenido: str) -> dict:
 
     return {
         "puntaje": round(puntaje, 1),
+        "revelacion": round(revelacion, 1),
         "plataformas": sorted(plataformas),
         "urls": sorted(urls_sociales),
         "tiene_video": tiene_video,
         "marcadores": marcadores[:6],
+        "marcas_revelacion": marcas_revelacion[:4],
     }
 
 
@@ -882,6 +958,17 @@ def puntuar_grupo(g: dict) -> dict:
     social_scores = [i.get("social", {}).get("puntaje", 0.0) for i in items]
     social = max(social_scores) if social_scores else 0.0
 
+    # El eje real: ¿la historia salió a la luz POR un video? Se toma el
+    # mejor de todo el grupo — basta que un medio explique que el hecho
+    # se conoció por una grabación.
+    revel_scores = [i.get("social", {}).get("revelacion", 0.0) for i in items]
+    revelacion = max(revel_scores) if revel_scores else 0.0
+    marcas_revelacion = []
+    for i in items:
+        for m in i.get("social", {}).get("marcas_revelacion", []):
+            if m not in marcas_revelacion:
+                marcas_revelacion.append(m)
+
     # Los medios que SÍ citaron redes suman: si 3 de 5 medios mencionan el
     # video, la evidencia es más fuerte que si lo menciona uno solo.
     con_evidencia = sum(1 for x in social_scores if x >= UMBRAL_SOCIAL)
@@ -974,7 +1061,10 @@ def puntuar_grupo(g: dict) -> dict:
     # ------------------------------------------------------------------
     # TOTAL — social manda
     # ------------------------------------------------------------------
-    total = social * 2.5 + viralidad * 0.7 + potencial * 1.8
+    # La revelación pesa más que la popularidad: entre un video con 3
+    # millones de vistas y una denuncia que se conoció por una cámara de
+    # seguridad, el radar prefiere la segunda.
+    total = revelacion * 3.0 + social * 1.2 + viralidad * 0.6 + potencial * 1.6
 
     return {
         "titulo": principal["titulo"],
@@ -983,6 +1073,8 @@ def puntuar_grupo(g: dict) -> dict:
         "n_items": len(items),
         "items": items,
         "social": round(social, 1),
+        "revelacion": round(revelacion, 1),
+        "marcas_revelacion": marcas_revelacion[:4],
         "viralidad": round(viralidad, 1),
         "potencial": round(potencial, 1),
         "penalizacion": round(penalizacion, 1),
@@ -994,6 +1086,30 @@ def puntuar_grupo(g: dict) -> dict:
         "origenes": sorted(origenes),
         "fecha": mas_reciente,
     }
+
+
+def corroborar_con_tendencias(ranking: list, tendencias: list) -> list:
+    """
+    El trending de YouTube no genera historias, solo las confirma.
+
+    Si una historia del reporte se parece a un video que está en
+    tendencias, es señal de que además de tener registro está pegando.
+    Suma puntos y lo deja anotado, pero nunca entra sola.
+    """
+    if not tendencias:
+        return ranking
+
+    perfiles = [(t, tokens(t["titulo"])) for t in tendencias]
+    for historia in ranking:
+        mias = tokens(historia["titulo"])
+        for t, suyas in perfiles:
+            if similitud(mias, suyas) >= 0.30:
+                historia["total"] = round(historia["total"] + 12.0, 1)
+                historia["marcadores"] = (
+                    historia.get("marcadores", []) + ["también en tendencias YouTube"]
+                )[:7]
+                break
+    return sorted(ranking, key=lambda x: x["total"], reverse=True)
 
 
 def limitar_por_tema(ranking: list, maximo: int = None) -> list:
@@ -1042,7 +1158,8 @@ def limitar_por_tema(ranking: list, maximo: int = None) -> list:
     return aceptadas
 
 
-def analizar(items: list, umbral_social: float = None, solo_video: bool = False) -> list:
+def analizar(items: list, umbral_social: float = None, solo_video: bool = False,
+             umbral_revelacion: float = None) -> list:
     """
     Agrupa, puntúa y filtra.
 
@@ -1055,6 +1172,15 @@ def analizar(items: list, umbral_social: float = None, solo_video: bool = False)
 
     if umbral_social is not None and umbral_social > 0:
         puntuados = [p for p in puntuados if p["social"] >= umbral_social]
+
+    # El filtro que define el radar: sin evidencia de que un video destapó
+    # la historia, no entra. Una nota "viral" sin registro es otra cosa.
+    #
+    # Por defecto NO se aplica: es una decisión del reporte, no de la
+    # librería. main() pasa UMBRAL_REVELACION explícitamente; quien use
+    # analizar() desde afuera decide por su cuenta.
+    if umbral_revelacion and umbral_revelacion > 0:
+        puntuados = [p for p in puntuados if p["revelacion"] >= umbral_revelacion]
     if solo_video:
         puntuados = [p for p in puntuados if p["tiene_video"]]
 
@@ -1220,6 +1346,9 @@ def main():
                     help=f"señal social mínima (default {UMBRAL_SOCIAL}; usá 0 para ver todo)")
     ap.add_argument("--solo-video", action="store_true",
                     help="solo historias con video confirmado circulando")
+    ap.add_argument("--todo", action="store_true",
+                    help="incluir tambien las noticias solo virales, sin "
+                         "evidencia de que un video las haya destapado")
     ap.add_argument("--salida", default="radar057.html", help="ruta del HTML")
     args = ap.parse_args()
 
@@ -1241,9 +1370,14 @@ def main():
     print("  · Canales paisas (YouTube RSS)", file=sys.stderr)
     items += recoger_canales_youtube(args.horas)
 
+    # El trending de YouTube ya NO entra como historia: un video popular
+    # no es una noticia destapada por un video. Se usa solo para
+    # corroborar — si una historia del reporte también está pegando en
+    # YouTube, suma puntos, pero no genera entrada propia.
+    tendencias = []
     if YOUTUBE_API_KEY:
-        print("  · YouTube tendencias", file=sys.stderr)
-        items += recoger_youtube()
+        print("  · YouTube (corroboración)", file=sys.stderr)
+        tendencias = recoger_youtube()
     else:
         print("  · YouTube omitido (sin YT_API_KEY)", file=sys.stderr)
 
@@ -1255,7 +1389,10 @@ def main():
             vistos.add(clave)
             unicos.append(i)
 
-    ranking = analizar(unicos, umbral_social=args.umbral, solo_video=args.solo_video)
+    ranking = analizar(unicos, umbral_social=args.umbral,
+                       solo_video=args.solo_video,
+                       umbral_revelacion=0.0 if args.todo else UMBRAL_REVELACION)
+    ranking = corroborar_con_tendencias(ranking, tendencias)
     stats = {
         "total": len(unicos),
         "grupos": len(ranking),
