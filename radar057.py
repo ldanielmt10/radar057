@@ -232,6 +232,20 @@ RUIDO = {
 # --- Penalización: temas que existen pero NO son el tinte que buscamos ---
 # No se descartan del todo (a veces la noticia local los toca), pero
 # bajan de puesto. Peso negativo = resta puntos de potencial.
+# --- Anclas geográficas ---
+# Una inundación en Nepal puede tener video, ser viral y no servir para
+# nada acá. Si el titular no menciona NINGUNA de estas palabras, la
+# historia no está anclada en Colombia y baja de puesto.
+ANCLAS_LOCALES = {
+    "colombia", "colombiano", "colombiana", "medellín", "antioquia",
+    "paisa", "aburrá", "bogotá", "cali", "barranquilla", "cartagena",
+    "bucaramanga", "pereira", "manizales", "cúcuta", "santa marta",
+    "envigado", "itagüí", "bello", "sabaneta", "rionegro", "caldas",
+    "comuna", "petro", "de la espriella", "fiscalía", "eln", "farc",
+    "clan del golfo", "policía nacional", "senado", "congreso",
+    "dane", "eps", "sena", "ejército nacional",
+}
+
 PENALIZACION_TEMA = {
     "gta": 12.0, "trailer": 8.0, "tráiler": 8.0, "videojuego": 9.0,
     "reacciona": 6.0, "reaccionando": 8.0, "streamer reacciona": 9.0,
@@ -877,6 +891,12 @@ def puntuar_grupo(g: dict) -> dict:
     # palo que buscamos, aunque ningún medio lo haya levantado todavía.
     if "canal" in origenes:
         potencial += 12.0
+
+    # Sin ancla en Colombia, la historia compite en desventaja. No se
+    # descarta (a veces el tema global pega acá) pero deja de encabezar.
+    if not any(normalizar(a) in texto for a in ANCLAS_LOCALES):
+        potencial -= 10.0
+        penalizacion += 10.0
 
     # X solo: señal temprana pero sin confirmar.
     if origenes == {"x"}:
