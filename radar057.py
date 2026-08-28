@@ -214,6 +214,15 @@ SENALES_PODCAST = {
     "comuna 13": 4.5, "el poblado": 3.5, "aburrá": 3.5,
     "bello": 2.5, "itagüí": 2.5, "envigado": 2.5, "sabaneta": 2.0,
     "se le fueron encima": 5.0, "quedó en video": 5.0,
+    # --- desastre y tragedia: enganchan aunque pasen del otro lado del
+    # mundo, siempre que haya imágenes. Nepal cuenta. ---
+    "desastre": 4.5, "tragedia": 4.5, "catástrofe": 4.5,
+    "inundación": 4.0, "inundaciones": 4.0, "terremoto": 4.5,
+    "derrumbe": 4.0, "avalancha": 4.0, "deslizamiento": 3.5,
+    "incendio": 3.5, "explosión": 4.0, "accidente": 3.0,
+    "rescate": 3.5, "rescatado": 4.0, "sobrevivientes": 4.0,
+    "arrastrados": 4.5, "atrapados": 4.0, "evacuación": 3.5,
+    "huracán": 4.0, "tormenta": 3.0, "erupción": 4.5,
     # historia humana
     "historia": 1.5, "murió": 2.0, "sobrevivió": 2.5, "logró": 1.5,
     "emprendedor": 2.0, "de la nada": 2.5,
@@ -244,6 +253,16 @@ ANCLAS_LOCALES = {
     "comuna", "petro", "de la espriella", "fiscalía", "eln", "farc",
     "clan del golfo", "policía nacional", "senado", "congreso",
     "dane", "eps", "sena", "ejército nacional",
+}
+
+# Temas que enganchan sin importar el país donde pasen. Si el titular
+# toca alguno, no se le aplica la penalización geográfica.
+ESPECTACULO_UNIVERSAL = {
+    "desastre", "tragedia", "catástrofe", "inundación", "inundaciones",
+    "terremoto", "derrumbe", "avalancha", "incendio", "explosión",
+    "erupción", "huracán", "rescate", "sobrevivientes", "arrastrados",
+    "atrapados", "polémica", "escándalo", "indignación", "denuncia",
+    "viral", "video viral", "insólito", "increíble", "impactante",
 }
 
 PENALIZACION_TEMA = {
@@ -892,11 +911,14 @@ def puntuar_grupo(g: dict) -> dict:
     if "canal" in origenes:
         potencial += 12.0
 
-    # Sin ancla en Colombia, la historia compite en desventaja. No se
-    # descarta (a veces el tema global pega acá) pero deja de encabezar.
+    # Sin ancla en Colombia la historia compite en desventaja, PERO el
+    # desastre y la polémica valen aunque pasen lejos: una inundación con
+    # video engancha igual. Lo que se castiga es la nota extranjera de
+    # rutina (una elección en Francia, un dato macro de Japón).
     if not any(normalizar(a) in texto for a in ANCLAS_LOCALES):
-        potencial -= 10.0
-        penalizacion += 10.0
+        if not any(normalizar(p) in texto for p in ESPECTACULO_UNIVERSAL):
+            potencial -= 8.0
+            penalizacion += 8.0
 
     # X solo: señal temprana pero sin confirmar.
     if origenes == {"x"}:
