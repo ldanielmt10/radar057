@@ -207,8 +207,10 @@ SENALES_PODCAST = {
     "combo": 4.0, "microtráfico": 4.5, "extorsión": 4.5, "fleteo": 4.5,
     "atraco": 4.5, "hurto": 3.5, "ladrón": 4.0, "sicario": 4.5,
     "vecinos": 4.0, "invasión": 3.5, "desalojo": 4.0, "trancón": 3.5,
-    "corrupción": 4.5, "irregularidades": 4.0, "contrato": 2.5,
-    "concejal": 3.5, "alcaldía": 3.0, "gobernación": 2.5, "epm": 3.5,
+    # La corrupción y la alcaldía siguen contando cuando tocan al vecino
+    # (un contrato de malla vial, un EPM que no responde), pero con peso
+    # bajo para que no arrastren la agenda política al reporte.
+    "corrupción": 2.0, "irregularidades": 2.0, "epm": 3.5,
     "abuso": 4.0, "acoso": 4.0, "maltrato": 4.0, "estafa": 4.5,
     "explotación": 4.0, "turista": 3.5, "gringo": 4.0,
     "comuna 13": 4.5, "el poblado": 3.5, "aburrá": 3.5,
@@ -226,6 +228,26 @@ SENALES_PODCAST = {
     # historia humana
     "historia": 1.5, "murió": 2.0, "sobrevivió": 2.5, "logró": 1.5,
     "emprendedor": 2.0, "de la nada": 2.5,
+}
+
+# --- Política institucional: fuera del radar ---
+# Decisión de Daniel: el radar es de calle, no de Casa de Nariño. Ojo que
+# esto NO saca el crimen ni el escándalo local (capturas, alias, combos,
+# denuncias de vecinos) — eso sigue puntuando alto. Solo saca la política
+# de tarima: elecciones, congreso, ministros, reformas.
+# Para volver a dejar entrar un tema, borrá la palabra de esta lista.
+POLITICA = {
+    "petro", "de la espriella", "casa de nariño", "presidencia",
+    "senado", "senador", "senadora", "congreso", "congresista",
+    "cámara de representantes", "representante a la cámara",
+    "elecciones", "electoral", "cne", "registraduría",
+    "candidato", "candidata", "campaña política", "curul", "bancada",
+    "ministro", "ministra", "ministerio", "mindefensa", "minhacienda",
+    "gobierno nacional", "consejo de ministros", "oposición",
+    "reforma pensional", "reforma tributaria", "reforma a la salud",
+    "constituyente", "plebiscito", "referendo", "uribe",
+    "concejal", "concejo de medellín", "asamblea departamental",
+    "polémica política", "debate de control",
 }
 
 # Temas a excluir: ruido que no aporta al podcast
@@ -250,9 +272,8 @@ ANCLAS_LOCALES = {
     "paisa", "aburrá", "bogotá", "cali", "barranquilla", "cartagena",
     "bucaramanga", "pereira", "manizales", "cúcuta", "santa marta",
     "envigado", "itagüí", "bello", "sabaneta", "rionegro", "caldas",
-    "comuna", "petro", "de la espriella", "fiscalía", "eln", "farc",
-    "clan del golfo", "policía nacional", "senado", "congreso",
-    "dane", "eps", "sena", "ejército nacional",
+    "comuna", "fiscalía", "eln", "farc", "clan del golfo",
+    "policía nacional", "eps", "sena", "ejército nacional",
 }
 
 # Temas que enganchan sin importar el país donde pasen. Si el titular
@@ -339,7 +360,9 @@ def parse_fecha(entry):
 
 def es_ruido(titulo: str) -> bool:
     t = normalizar(titulo)
-    return any(normalizar(r) in t for r in RUIDO)
+    if any(normalizar(r) in t for r in RUIDO):
+        return True
+    return any(normalizar(p) in t for p in POLITICA)
 
 
 def extraer_contenido(entry) -> str:
@@ -683,6 +706,12 @@ def recoger_youtube() -> list:
         except Exception:
             fecha = ahora_utc()
 
+        titulo_yt = snip.get("title", "").strip()
+        # Sin esto, el trending esquiva RUIDO y POLITICA por completo:
+        # era la puerta por la que entraban Petro y los tráilers.
+        if not titulo_yt or es_ruido(titulo_yt):
+            continue
+
         vistas = int(stats.get("viewCount", 0))
         # Un video en tendencias ES el contenido viral, no una nota sobre él.
         social = {
@@ -692,7 +721,7 @@ def recoger_youtube() -> list:
             "marcadores": ["tendencia YouTube CO"],
         }
         items.append({
-            "titulo": snip.get("title", "").strip(),
+            "titulo": titulo_yt,
             "url": f"https://youtube.com/watch?v={v.get('id','')}",
             "fuente": snip.get("channelTitle", "YouTube"),
             "fecha": fecha,
