@@ -63,25 +63,38 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Radar057/1.0"}
 # --- Búsquedas en Google News (RSS, gratis, sin key) ---
 # Cada query es un ángulo distinto. Agregá o quitá según lo que les sirva.
 QUERIES_NOTICIAS = [
-    "Medellín",
-    "Antioquia",
+    "Medellín denuncia",
     "Medellín polémica",
-    "Colombia viral",
-    "creador de contenido Colombia",
-    "streamer Colombia",
-    "Medellín seguridad",
-    "Medellín cultura",
+    "Antioquia escándalo",
+    "Medellín riña video",
+    "Medellín captura banda",
+    "comuna Medellín",
+    "Valle de Aburrá",
+    "Medellín vecinos denuncian",
+    "Antioquia corrupción",
+    "Medellín viral",
 ]
 
 # --- Medios locales con RSS propio ---
 # Si alguno cambia de URL, el bot lo salta sin romperse.
+# Verificados el 28/08/2026. Q'Hubo (404) y Pulzo (feed vacío) se cayeron
+# de la lista: ya no publican RSS. Si vuelven, se reagregan acá.
 RSS_MEDIOS = {
     "El Colombiano": "https://www.elcolombiano.com/rss/portada.xml",
     "Minuto30": "https://www.minuto30.com/feed/",
-    "Q'Hubo Medellín": "https://qhubomedellin.com/feed/",
+    "Telemedellín": "https://telemedellin.tv/feed/",
     "Semana": "https://www.semana.com/arc/outboundfeeds/rss/?outputType=xml",
     "El Tiempo Medellín": "https://www.eltiempo.com/rss/colombia_medellin.xml",
-    "Pulzo": "https://www.pulzo.com/rss",
+}
+
+# --- Canales de YouTube que marcan el tono paisa/polémico ---
+# Se leen por el RSS público del canal: no consume API key ni cuota.
+# Para agregar uno: abrí el canal, "Compartir canal" -> "Copiar ID de canal"
+# (empieza con UC...) y pegalo acá con el nombre que quieras que aparezca.
+CANALES_YOUTUBE = {
+    "F*cksNews": "UCc8o0cT4aD3n1Bw3k5GIdQQ",
+    "Prensa Paisa": "UCQjX-HcLcmi73FNWoobKBvg",
+    "Guardianes Antioquia": "UCriU6iYijBGXKbkl-TDgxcA",
 }
 
 # --- Subreddits colombianos (JSON público, sin key) ---
@@ -187,6 +200,20 @@ SENALES_PODCAST = {
     # identidad local
     "medellín": 2.0, "paisa": 2.5, "antioquia": 1.5, "comuna": 2.0,
     "barrio": 2.0, "metro de medellín": 2.0,
+    # --- registro criollo: la calle, el conflicto de barrio, el escándalo ---
+    # Esto es lo que separa "riña en la 80" de "tráiler de GTA 6".
+    "denuncian": 4.5, "denunció": 4.0, "riña": 5.0, "pelea en": 4.5,
+    "capturado": 3.5, "capturaron": 3.5, "alias": 4.5, "banda": 3.0,
+    "combo": 4.0, "microtráfico": 4.5, "extorsión": 4.5, "fleteo": 4.5,
+    "atraco": 4.5, "hurto": 3.5, "ladrón": 4.0, "sicario": 4.5,
+    "vecinos": 4.0, "invasión": 3.5, "desalojo": 4.0, "trancón": 3.5,
+    "corrupción": 4.5, "irregularidades": 4.0, "contrato": 2.5,
+    "concejal": 3.5, "alcaldía": 3.0, "gobernación": 2.5, "epm": 3.5,
+    "abuso": 4.0, "acoso": 4.0, "maltrato": 4.0, "estafa": 4.5,
+    "explotación": 4.0, "turista": 3.5, "gringo": 4.0,
+    "comuna 13": 4.5, "el poblado": 3.5, "aburrá": 3.5,
+    "bello": 2.5, "itagüí": 2.5, "envigado": 2.5, "sabaneta": 2.0,
+    "se le fueron encima": 5.0, "quedó en video": 5.0,
     # historia humana
     "historia": 1.5, "murió": 2.0, "sobrevivió": 2.5, "logró": 1.5,
     "emprendedor": 2.0, "de la nada": 2.5,
@@ -196,6 +223,22 @@ SENALES_PODCAST = {
 RUIDO = {
     "horóscopo", "loterías", "resultados chance", "baloto",
     "pronóstico del tiempo", "sorteo",
+    # Entretenimiento global: el radar es de calle, no de farándula gamer.
+    "gameplay", "minecraft", "free fire", "roblox", "unboxing",
+    "tráiler oficial", "trailer oficial", "official music video",
+    "official video", "fortnite",
+}
+
+# --- Penalización: temas que existen pero NO son el tinte que buscamos ---
+# No se descartan del todo (a veces la noticia local los toca), pero
+# bajan de puesto. Peso negativo = resta puntos de potencial.
+PENALIZACION_TEMA = {
+    "gta": 12.0, "trailer": 8.0, "tráiler": 8.0, "videojuego": 9.0,
+    "reacciona": 6.0, "reaccionando": 8.0, "streamer reacciona": 9.0,
+    "anime": 8.0, "k-pop": 8.0, "kpop": 8.0, "blackpink": 8.0,
+    "bts": 6.0, "netflix": 5.0, "marvel": 7.0, "avengers": 8.0,
+    "temporada": 3.0, "capítulo": 3.0, "estreno": 3.0,
+    "tendencia youtube": 4.0, "challenge": 5.0, "tutorial": 5.0,
 }
 
 STOPWORDS = {
@@ -525,6 +568,53 @@ def recoger_x(ventana_horas: int) -> list:
     return items
 
 
+def recoger_canales_youtube(ventana_horas: int) -> list:
+    """
+    Ultimos videos de los canales paisas que marcan el tono.
+
+    Usa el RSS publico de cada canal, no la API: no gasta cuota y funciona
+    aunque no haya API key configurada. Un video de estos canales ES el
+    contenido viral, no una nota sobre el, asi que entra con senal social
+    alta y video confirmado.
+    """
+    items = []
+    limite = ahora_utc() - timedelta(hours=ventana_horas)
+
+    for nombre, cid in CANALES_YOUTUBE.items():
+        url = f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}"
+        try:
+            feed = feedparser.parse(url, request_headers=UA)
+            if not feed.entries:
+                print(f"  · {nombre}: sin videos (¿cambió el ID del canal?)",
+                      file=sys.stderr)
+                continue
+        except Exception as e:
+            print(f"  ! Canal {nombre}: {e}", file=sys.stderr)
+            continue
+
+        for e in feed.entries[:15]:
+            fecha = parse_fecha(e)
+            if fecha < limite:
+                continue
+            titulo = getattr(e, "title", "").strip()
+            if not titulo or es_ruido(titulo):
+                continue
+            items.append({
+                "titulo": titulo,
+                "url": getattr(e, "link", ""),
+                "fuente": nombre,
+                "fecha": fecha,
+                "origen": "canal",
+                "social": {
+                    "puntaje": 18.0,
+                    "plataformas": ["YouTube"],
+                    "tiene_video": True,
+                    "marcadores": [f"canal paisa: {nombre}"],
+                },
+            })
+    return items
+
+
 def recoger_youtube() -> list:
     """Tendencias de YouTube Colombia. Requiere API key gratuita."""
     if not YOUTUBE_API_KEY:
@@ -536,6 +626,9 @@ def recoger_youtube() -> list:
         "part": "snippet,statistics",
         "chart": "mostPopular",
         "regionCode": "CO",
+        # 25 = "News & Politics". Sin esto, el chart devuelve el trending
+        # global de Colombia: tráilers, K-pop y gameplays. No es el radar.
+        "videoCategoryId": "25",
         "maxResults": 30,
         "key": YOUTUBE_API_KEY,
     }
@@ -584,12 +677,27 @@ def recoger_reddit(ventana_horas: int) -> list:
     items = []
     limite = ahora_utc() - timedelta(hours=ventana_horas)
 
+    # Reddit bloquea los .json publicos sin autenticar (403 desde
+    # agosto 2026) pero sigue sirviendo el .rss abierto. Se pierde el
+    # conteo de upvotes; a cambio no hay que registrar una app.
     for sub in SUBREDDITS:
-        url = f"https://www.reddit.com/r/{sub}/hot.json?limit=25"
+        url = f"https://www.reddit.com/r/{sub}/hot.rss?limit=25"
         try:
-            r = requests.get(url, timeout=TIMEOUT, headers=UA)
-            r.raise_for_status()
-            data = r.json()
+            feed = feedparser.parse(url, request_headers=UA)
+            if not feed.entries:
+                print(f"  · Reddit r/{sub}: sin entradas", file=sys.stderr)
+                continue
+            data = {"data": {"children": [
+                {"data": {
+                    "title": getattr(e, "title", ""),
+                    "permalink": getattr(e, "link", ""),
+                    "url": getattr(e, "link", ""),
+                    "selftext": extraer_contenido(e),
+                    "created_utc": parse_fecha(e).timestamp(),
+                    "ups": 0,
+                    "num_comments": 0,
+                }} for e in feed.entries
+            ]}}
         except Exception as e:
             print(f"  ! Reddit r/{sub}: {e}", file=sys.stderr)
             continue
@@ -753,9 +861,22 @@ def puntuar_grupo(g: dict) -> dict:
             potencial += peso
             señales.append(palabra)
 
+    # Farándula global: resta. Un tráiler puede tener millones de vistas
+    # y seguir sin servir para un episodio sobre Medellín.
+    penalizacion = 0.0
+    for palabra, peso in PENALIZACION_TEMA.items():
+        if normalizar(palabra) in texto:
+            penalizacion += peso
+    potencial -= penalizacion
+
     origenes = {i["origen"] for i in items}
     if len(origenes) > 1:
         potencial += 4.0 * (len(origenes) - 1)
+
+    # Los canales paisas definen el tinte: si el tema salió ahí, es del
+    # palo que buscamos, aunque ningún medio lo haya levantado todavía.
+    if "canal" in origenes:
+        potencial += 12.0
 
     # X solo: señal temprana pero sin confirmar.
     if origenes == {"x"}:
@@ -777,6 +898,7 @@ def puntuar_grupo(g: dict) -> dict:
         "social": round(social, 1),
         "viralidad": round(viralidad, 1),
         "potencial": round(potencial, 1),
+        "penalizacion": round(penalizacion, 1),
         "total": round(total, 1),
         "plataformas": plataformas,
         "tiene_video": tiene_video,
@@ -981,6 +1103,9 @@ def main():
         items += recoger_x(args.horas)
     else:
         print("  · X omitido (--sin-x)", file=sys.stderr)
+
+    print("  · Canales paisas (YouTube RSS)", file=sys.stderr)
+    items += recoger_canales_youtube(args.horas)
 
     if YOUTUBE_API_KEY:
         print("  · YouTube tendencias", file=sys.stderr)
